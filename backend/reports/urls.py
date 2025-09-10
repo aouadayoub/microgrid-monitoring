@@ -10,6 +10,7 @@ from .views import (
 )
 
 urlpatterns = [
+    # Report Configuration URLs
     path(
         "configurations/",
         ReportConfigurationListCreate.as_view(),
@@ -20,13 +21,19 @@ urlpatterns = [
         ReportConfigurationRetrieveUpdateDestroy.as_view(),
         name="reportconfiguration-retrieve-update-destroy",
     ),
+    
     # Generated Report URLs
-    path("reports/generated/", GeneratedReportList.as_view(), name="generatedreport-list"),
     path(
-        "reports/<int:pk>/",
+        "generated/", 
+        GeneratedReportList.as_view(), 
+        name="generatedreport-list"
+    ),
+    path(
+        "<int:pk>/",
         GeneratedReportRetrieve.as_view(),
         name="generatedreport-retrieve",
     ),
+    
     # Report Generation and Download URLs
     path(
         "generate/",

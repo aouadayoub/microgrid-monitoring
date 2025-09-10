@@ -177,7 +177,7 @@ export const deleteData = async (startDate = '', endDate = '') => {
 // --- Report Management APIs ---
 export const getReportConfigurations = async () => {
   try {
-    const response = await apiClient.get('/configurations/');
+    const response = await apiClient.get('/reports/configurations/');
     return response.data;
   } catch (error) {
     console.error('Error fetching report configurations:', error);
@@ -187,7 +187,7 @@ export const getReportConfigurations = async () => {
 
 export const createReportConfiguration = async (configData) => {
   try {
-    const response = await apiClient.post('/configurations/', configData);
+    const response = await apiClient.post('/reports/configurations/', configData);
     return response.data;
   } catch (error) {
     console.error('Error creating report configuration:', error);
@@ -197,7 +197,7 @@ export const createReportConfiguration = async (configData) => {
 
 export const updateReportConfiguration = async (configId, configData) => {
   try {
-    const response = await apiClient.put(`/configurations/${configId}/`, configData);
+    const response = await apiClient.put(`/reports/configurations/${configId}/`, configData);
     return response.data;
   } catch (error) {
     console.error('Error updating report configuration:', error);
@@ -207,7 +207,7 @@ export const updateReportConfiguration = async (configId, configData) => {
 
 export const deleteReportConfiguration = async (configId) => {
   try {
-    await apiClient.delete(`/configurations/${configId}/`);
+    await apiClient.delete(`/reports/configurations/${configId}/`);
   } catch (error) {
     console.error('Error deleting report configuration:', error);
     throw new Error(error.response?.data?.error || 'Erreur lors de la suppression de la configuration');
@@ -216,7 +216,7 @@ export const deleteReportConfiguration = async (configId) => {
 
 export const startReportGeneration = async (configId) => {
   try {
-    const response = await apiClient.post('/generate/', { config_id: configId });
+    const response = await apiClient.post('/reports/generate/', { config_id: configId });
     return response.data;
   } catch (error) {
     console.error('Error starting report generation:', error);
@@ -253,7 +253,6 @@ export const deleteGeneratedReport = async (reportId) => {
   }
 };
 
-// Updated download function to match your URL pattern
 export const downloadReport = async (reportId) => {
   try {
     const response = await apiClient.get(
@@ -264,6 +263,12 @@ export const downloadReport = async (reportId) => {
     );
     return response.data;
   } catch (error) {
-    throw error;
+    console.error('Download error:', error);
+    if (error.response?.status === 404) {
+      throw new Error('Rapport non trouvé ou déjà supprimé');
+    } else if (error.response?.status === 400) {
+      throw new Error('Rapport non encore terminé');
+    }
+    throw new Error('Erreur lors du téléchargement du rapport');
   }
 };
